@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src http://127.0.0.1:* http://localhost:*;" />
+  <title>Jarvinho</title>
+  <link rel="stylesheet" href="mascot.css" />
+</head>
+<body>
+  <!-- Barra no topo: o "ninho" do boneco + campo de pesquisa -->
+  <div id="bar" class="hit">
+    <div id="nest" title="Base de carregamento">
+      <div class="pad"><i></i><i></i></div>
+      <div id="bolt">⚡</div>
+    </div>
+    <div id="batt" title="Bateria"><i id="battFill"></i></div>
+    <input id="ask" type="text" placeholder="Pergunte ao Jarvis…" spellcheck="false" autocomplete="off" />
+    <button id="barMic" title="Falar com o Jarvis">
+      <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+    </button>
+  </div>
+  <div id="panel" class="hit hidden">
+    <div id="answer"></div>
+    <div id="panelFoot">
+      <span id="panelInfo"></span>
+      <button id="pCopy">Copiar</button>
+      <button id="pOpen">Abrir no Jarvis</button>
+      <button id="pClose" title="Fechar (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div id="pet" class="hit mood-neutral">
+    <div id="petFlip">
+      <div id="petBody">
+        <svg id="petSvg" viewBox="0 0 120 140" width="38" height="44">
+          <defs>
+            <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8be3ff" /><stop offset=".55" stop-color="#38bdf8" /><stop offset="1" stop-color="#0369a1" />
+            </linearGradient>
+            <linearGradient id="gAngry" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffb4a8" /><stop offset=".55" stop-color="#f05a4f" /><stop offset="1" stop-color="#9f1d1d" />
+            </linearGradient>
+            <linearGradient id="gSleep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a5b8d8" /><stop offset=".55" stop-color="#6b86b3" /><stop offset="1" stop-color="#34466b" />
+            </linearGradient>
+            <radialGradient id="gGlow"><stop offset="0" stop-color="#fff" /><stop offset=".4" stop-color="#7dd3fc" /><stop offset="1" stop-color="#7dd3fc" stop-opacity="0" /></radialGradient>
+          </defs>
+
+          <!-- jatos (quando voa) -->
+          <g class="jets">
+            <path class="flame" d="M40 134 Q46 162 52 134 Z" fill="#fbbf24" /><path class="flame" d="M68 134 Q74 162 80 134 Z" fill="#fbbf24" />
+            <path class="flame in" d="M43 134 Q46 150 49 134 Z" fill="#fff7ae" /><path class="flame in" d="M71 134 Q74 150 77 134 Z" fill="#fff7ae" />
+          </g>
+          <!-- pernas -->
+          <g id="legL" class="leg"><rect x="38" y="110" width="17" height="26" rx="8.5" fill="#075985" /><ellipse cx="46" cy="135" rx="11" ry="5" fill="#0c4a6e" /></g>
+          <g id="legR" class="leg"><rect x="65" y="110" width="17" height="26" rx="8.5" fill="#075985" /><ellipse cx="74" cy="135" rx="11" ry="5" fill="#0c4a6e" /></g>
+
+          <!-- braços -->
+          <g id="armL" class="arm"><rect x="7" y="68" width="17" height="36" rx="8.5" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5" /></g>
+          <g id="armR" class="arm"><rect x="96" y="68" width="17" height="36" rx="8.5" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5" /></g>
+
+          <!-- antena -->
+          <g id="antenna">
+            <line x1="60" y1="30" x2="60" y2="13" stroke="#0369a1" stroke-width="3" stroke-linecap="round" />
+            <circle id="antGlow" cx="60" cy="10" r="10" fill="url(#gGlow)" opacity=".7" />
+            <circle id="antTip" cx="60" cy="10" r="5" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.5" />
+          </g>
+
+          <!-- corpo -->
+          <rect id="bodyShape" x="19" y="26" width="82" height="96" rx="39" fill="url(#gBody)" stroke="#0369a1" stroke-width="2" />
+          <ellipse cx="44" cy="40" rx="14" ry="7" fill="#fff" opacity=".35" transform="rotate(-20 44 40)" />
+          <ellipse cx="60" cy="106" rx="18" ry="8" fill="#fff" opacity=".12" />
+
+          <!-- tela do rosto -->
+          <rect id="screen" x="29" y="42" width="62" height="46" rx="17" fill="#0b1626" stroke="#0c4a6e" stroke-width="2" />
+
+          <!-- bochechas -->
+          <ellipse class="cheek" cx="37" cy="78" rx="5" ry="3" fill="#f472b6" />
+          <ellipse class="cheek" cx="83" cy="78" rx="5" ry="3" fill="#f472b6" />
+
+          <!-- olhos -->
+          <g id="eyes">
+            <g class="eyes-normal">
+              <ellipse class="eyeball" cx="47" cy="62" rx="6.5" ry="8.5" fill="#7dd3fc" />
+              <ellipse class="eyeball" cx="73" cy="62" rx="6.5" ry="8.5" fill="#7dd3fc" />
+              <circle class="shine" cx="49.5" cy="58.5" r="2" fill="#fff" />
+              <circle class="shine" cx="75.5" cy="58.5" r="2" fill="#fff" />
+            </g>
+            <g class="eyes-happy">
+              <path d="M40 64 Q47 55 54 64" stroke="#7dd3fc" stroke-width="3.5" fill="none" stroke-linecap="round" />
+              <path d="M66 64 Q73 55 80 64" stroke="#7dd3fc" stroke-width="3.5" fill="none" stroke-linecap="round" />
+            </g>
+            <g class="eyes-closed">
+              <path d="M40 62 Q47 68 54 62" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path d="M66 62 Q73 68 80 62" stroke="#94a3b8" stroke-width="3" fill="none" stroke-linecap="round" />
+            </g>
+            <g class="eyes-dizzy" fill="none" stroke="#7dd3fc" stroke-width="2.2" stroke-linecap="round">
+              <path d="M47 62 m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -5 -1 a5 5 0 1 1 9 3" />
+              <path d="M73 62 m-1 0 a1 1 0 1 1 2 0 a3 3 0 1 1 -5 -1 a5 5 0 1 1 9 3" />
+            </g>
+          </g>
+          <!-- sobrancelhas -->
+          <g class="brows-angry" stroke="#ff6b5e" stroke-width="3.5" stroke-linecap="round">
+            <line x1="39" y1="49" x2="54" y2="55" /><line x1="81" y1="49" x2="66" y2="55" />
+          </g>
+          <g class="brows-sad" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round">
+            <line x1="40" y1="54" x2="53" y2="50" /><line x1="80" y1="54" x2="67" y2="50" />
+          </g>
+
+          <!-- bocas -->
+          <path class="mouth m-neutral" d="M53 78 Q60 82 67 78" stroke="#7dd3fc" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path class="mouth m-happy" d="M50 75 Q60 88 70 75 Z" fill="#7dd3fc" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round" />
+          <path class="mouth m-angry" d="M51 82 Q60 74 69 82" stroke="#ff6b5e" stroke-width="3.5" fill="none" stroke-linecap="round" />
+          <path class="mouth m-furious" d="M50 83 L54 78 L58 83 L62 78 L66 83 L70 78" stroke="#ff6b5e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+          <ellipse class="mouth m-open" cx="60" cy="79" rx="5" ry="6" fill="#7dd3fc" />
+          <path class="mouth m-sad" d="M52 82 Q60 75 68 82" stroke="#7dd3fc" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path class="mouth m-wavy" d="M50 80 Q53 76 56 80 T62 80 T68 80" stroke="#7dd3fc" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          <circle class="mouth m-sleep" cx="60" cy="80" r="2.5" fill="#94a3b8" />
+
+          <!-- vapor (raiva) -->
+          <g class="steam" fill="#e2e8f0">
+            <circle class="puff p1" cx="18" cy="30" r="6" /><circle class="puff p2" cx="102" cy="30" r="6" />
+            <circle class="puff p3" cx="12" cy="22" r="4" /><circle class="puff p4" cx="108" cy="22" r="4" />
+          </g>
+          <!-- MODO SÉRIO: armadura, visor, equalizador e reator -->
+          <g class="serious-parts">
+            <path class="armor" d="M19 60 Q14 50 24 44 L36 40 L30 56 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+            <path class="armor" d="M101 60 Q106 50 96 44 L84 40 L90 56 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5" />
+            <rect class="visor-bg" x="31" y="53" width="58" height="15" rx="7.5" fill="#020617" stroke="#334155" stroke-width="1.5" />
+            <rect class="visor" x="34" y="57" width="52" height="7" rx="3.5" />
+            <rect class="visor-scan" x="34" y="57" width="12" height="7" rx="3.5" fill="#fff" opacity=".8" />
+            <g class="eq">
+              <rect class="bar b0" x="44" y="72" width="4" height="12" rx="2" />
+              <rect class="bar b1" x="50" y="72" width="4" height="12" rx="2" />
+              <rect class="bar b2" x="56" y="72" width="4" height="12" rx="2" />
+              <rect class="bar b3" x="62" y="72" width="4" height="12" rx="2" />
+              <rect class="bar b4" x="68" y="72" width="4" height="12" rx="2" />
+            </g>
+            <circle class="reactor-glow" cx="60" cy="104" r="11" />
+            <circle class="reactor" cx="60" cy="104" r="5.5" fill="#e0f2fe" stroke="#0e7490" stroke-width="2" />
+            <line class="crack" x1="27" y1="96" x2="35" y2="92" stroke="#94a3b8" stroke-width="1.5" />
+            <line class="crack" x1="93" y1="96" x2="85" y2="92" stroke="#94a3b8" stroke-width="1.5" />
+          </g>
+          <linearGradient id="gSerious" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#94a3b8" /><stop offset=".35" stop-color="#475569" /><stop offset=".7" stop-color="#1e293b" /><stop offset="1" stop-color="#0f172a" />
+          </linearGradient>
+          <!-- veia de raiva -->
+          <g class="vein" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round" fill="none">
+            <path d="M84 30 l6 6 M90 30 l-6 6" transform="translate(-2 0)" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- efeitos do modo voz (tela cheia, não bloqueiam cliques) -->
+  <div id="vfx" class="off">
+    <div id="vignette"></div>
+    <div id="edge"></div>
+    <canvas id="fxCanvas"></canvas>
+    <svg id="hud" viewBox="-300 -300 600 600">
+      <circle class="ring r1" r="205" />
+      <circle class="ring r2" r="235" />
+      <circle class="ring r3" r="268" />
+      <g class="ticks"></g>
+      <path class="arc a1" d="M -180 0 A 180 180 0 0 1 0 -180" />
+      <path class="arc a2" d="M 180 0 A 180 180 0 0 1 0 180" />
+      <text class="hudtxt t1" x="-250" y="-250">J.A.R.V.I.S // MODO VOZ</text>
+      <text class="hudtxt t2" x="120" y="270" id="hudClock">00:00</text>
+    </svg>
+    <div id="vStatus"><span id="vPhase">OUVINDO</span><i class="dots"><b>.</b><b>.</b><b>.</b></i></div>
+    <div id="vHeard"></div>
+    <div id="vCaption"></div>
+    <button id="vCancel" class="hit">✕ cancelar</button>
+  </div>
+
+  <div id="shadow"></div>
+  <div id="bubble" class="hidden"></div>
+  <div id="fx"></div>
+
+  <script src="../renderer/voice.js"></script>
+  <script src="mascot.js"></script>
+  <script src="voicemode.js"></script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src http://127.0.0.1:* http://localhost:*;" />
+  <title>Jarvis</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra de título -->
+  <header class="titlebar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">JARVIS</span>
+    </div>
+    <button id="statusPill" class="status-pill" title="Status do servidor — clique para detalhes">
+      <span class="led"></span><span id="statusText">conectando…</span>
+    </button>
+    <div class="spacer"></div>
+    <div class="win-controls">
+      <button id="btnPin" class="wc" title="Manter sempre no topo">📌</button>
+      <button id="btnMin" class="wc" title="Minimizar">&#xE921;</button>
+      <button id="btnMax" class="wc" title="Maximizar">&#xE922;</button>
+      <button id="btnClose" class="wc close" title="Fechar para a bandeja">&#xE8BB;</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Barra lateral -->
+    <aside class="sidebar">
+      <button id="btnNew" class="btn-new"><span>＋</span> Nova conversa <kbd>Ctrl+N</kbd></button>
+      <input id="search" class="search" placeholder="Buscar conversas…" />
+      <nav id="convList" class="conv-list"></nav>
+      <div class="sidebar-foot">
+        <button id="btnSettings" class="foot-btn" title="Configurações (Ctrl+,)">⚙ Configurações</button>
+        <button id="btnShortcuts" class="foot-btn" title="Atalhos (Ctrl+/)">⌨ Atalhos</button>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <main class="main">
+      <section id="welcome" class="welcome">
+        <div class="orb-wrap" id="orbWelcome">
+          <div class="orb"><div class="orb-core"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div></div>
+        </div>
+        <h1 id="greeting">Olá. Como posso ajudar?</h1>
+        <p class="sub">Digite abaixo ou clique no microfone para falar. <kbd>Ctrl+Shift+Espaço</kbd> funciona de qualquer lugar.</p>
+        <div class="chips" id="chips"></div>
+      </section>
+
+      <section id="messages" class="messages hidden"></section>
+
+      <!-- Compositor -->
+      <footer class="composer-wrap">
+        <div class="toggles">
+          <label class="toggle" title="Lê as respostas em voz alta">
+            <input type="checkbox" id="tglSpeak" /> <span class="sw"></span> Ler respostas
+          </label>
+          <label class="toggle" title="Depois de responder, volta a ouvir automaticamente">
+            <input type="checkbox" id="tglHands" /> <span class="sw"></span> Modo conversa
+          </label>
+          <div class="spacer"></div>
+          <select id="modelQuick" class="model-quick" title="Modelo"></select>
+        </div>
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="Pergunte qualquer coisa ao Jarvis…"></textarea>
+          <button id="btnMic" class="icon-btn mic" title="Falar (Ctrl+Shift+Espaço)">
+            <svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+          <button id="btnSend" class="icon-btn send" title="Enviar (Enter)">
+            <svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9v6.6Z"/></svg>
+          </button>
+          <button id="btnStop" class="icon-btn stop hidden" title="Parar (Esc)">
+            <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+        <div class="hint">Enter envia · Shift+Enter quebra linha · Esc para</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Sobreposição de voz -->
+  <div id="voiceOverlay" class="voice-overlay hidden">
+    <div class="orb-wrap big" id="orbVoice">
+      <div class="orb"><div class="orb-core"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div></div>
+    </div>
+    <div id="voiceState" class="voice-state">Ouvindo…</div>
+    <div id="voiceText" class="voice-text"></div>
+    <div class="voice-actions">
+      <button id="btnVoiceDone" class="pill">Pronto</button>
+      <button id="btnVoiceCancel" class="pill ghost">Cancelar (Esc)</button>
+    </div>
+  </div>
+
+  <!-- Configurações -->
+  <div id="settings" class="drawer hidden">
+    <div class="drawer-panel">
+      <div class="drawer-head"><h2>Configurações</h2><button id="btnCloseSettings" class="x">✕</button></div>
+
+      <h3>Assistente</h3>
+      <label>Seu nome <input id="cfgName" placeholder="Como o Jarvis deve te chamar" /></label>
+      <label>Modelo <select id="cfgModel"></select></label>
+      <label>Criatividade (temperatura) <span id="cfgTempVal"></span>
+        <input id="cfgTemp" type="range" min="0" max="1.5" step="0.05" /></label>
+      <label>Tamanho máximo da resposta (tokens)
+        <input id="cfgMaxTok" type="number" min="64" max="8192" step="64" /></label>
+      <label>Personalidade / instruções
+        <textarea id="cfgSystem" rows="4"></textarea></label>
+      <label class="row"><input type="checkbox" id="cfgThink" /> Mostrar raciocínio do modelo (quando houver)</label>
+
+      <h3>Voz</h3>
+      <label>Voz do Jarvis <select id="cfgVoiceProfile"></select></label>
+      <div class="row-btns">
+        <button id="btnVoiceNew" class="pill">＋ Adicionar voz</button>
+        <button id="btnVoiceEdit" class="pill ghost">✎ Editar</button>
+        <button id="btnVoiceDel" class="pill danger" title="Excluir esta voz">🗑</button>
+        <button id="btnVoiceImport" class="pill ghost" title="Importar voz de um arquivo .json">⬆ Importar</button>
+        <button id="btnVoiceExport" class="pill ghost" title="Exportar esta voz para um arquivo .json">⬇ Exportar</button>
+      </div>
+      <input id="voiceFile" type="file" accept=".json,application/json" class="hidden" />
+      <label>Velocidade geral <span id="cfgRateVal"></span><input id="cfgRate" type="range" min="0.6" max="1.8" step="0.05" /></label>
+      <label>Idioma do reconhecimento
+        <select id="cfgLang">
+          <option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="">Detectar automaticamente</option>
+        </select></label>
+      <label>Pausa para encerrar a fala <span id="cfgSilVal"></span>
+        <input id="cfgSil" type="range" min="0.6" max="3" step="0.1" /></label>
+      <label>Microfone <select id="cfgMic"></select></label>
+      <div class="row-btns">
+        <button id="btnTestVoice" class="pill">🔊 Testar voz</button>
+        <button id="btnTestMic" class="pill ghost">🎙 Testar microfone</button>
+      </div>
+      <div class="meter"><div id="micMeter"></div></div>
+
+      <h3>Servidor</h3>
+      <div class="server-box">
+        <div>Endereço: <code id="cfgApi"></code></div>
+        <div>Pasta: <code id="cfgDir"></code></div>
+        <div>Fala → texto: <span id="cfgStt">…</span> · Texto → fala: <span id="cfgTts">…</span></div>
+      </div>
+      <div class="row-btns">
+        <button id="btnRestart" class="pill">↻ Reiniciar servidor</button>
+        <button id="btnLog" class="pill ghost">📄 Abrir log</button>
+      </div>
+      <pre id="logView" class="log hidden"></pre>
+
+      <h3>Dados</h3>
+      <div class="row-btns">
+        <button id="btnExport" class="pill ghost">⬇ Exportar conversa atual</button>
+        <button id="btnClearAll" class="pill danger">🗑 Apagar todas as conversas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criador de vozes -->
+  <div id="voiceEditor" class="drawer hidden">
+    <div class="drawer-panel">
+      <div class="drawer-head"><h2 id="veTitle">Adicionar voz</h2><button class="x" id="veClose">✕</button></div>
+      <p class="ve-help">Escolha uma voz base do Windows e ajuste os efeitos. Ouça enquanto ajusta e salve com um nome.</p>
+      <label>Nome da voz <input id="veName" placeholder="Ex.: Jarvis grave, Robô do mal, Narrador…" /></label>
+      <label>Começar a partir de <select id="veFrom"></select></label>
+      <label>Voz base (Windows) <select id="veBase"></select></label>
+      <div class="row-btns">
+        <button id="veReload" class="pill ghost">↻ Atualizar lista</button>
+        <button id="veInstall" class="pill ghost">⬇ Instalar mais vozes do Windows…</button>
+      </div>
+      <p class="ve-help small">Instalou uma voz nova no Windows (Configurações → Hora e idioma → Fala → Adicionar vozes)? Clique em "Atualizar lista".</p>
+
+      <h3>Voz</h3>
+      <label>Velocidade <span data-v="speed"></span><input data-k="speed" type="range" min="0.5" max="2" step="0.05" /></label>
+      <label>Tom (grave ↔ agudo) <span data-v="pitch"></span><input data-k="pitch" type="range" min="0" max="2" step="0.05" /></label>
+      <label>Engrossar <span data-v="deepen"></span><input data-k="deepen" type="range" min="0.7" max="1.25" step="0.01" /></label>
+      <h3>Efeitos</h3>
+      <label>Graves <span data-v="bass"></span><input data-k="bass" type="range" min="-6" max="15" step="1" /></label>
+      <label>Agudos <span data-v="treble"></span><input data-k="treble" type="range" min="-12" max="9" step="1" /></label>
+      <label>Efeito robô <span data-v="robot"></span><input data-k="robot" type="range" min="0" max="1" step="0.05" /></label>
+      <label>Frequência do robô <span data-v="robotHz"></span><input data-k="robotHz" type="range" min="15" max="140" step="1" /></label>
+      <label>Eco metálico <span data-v="echo"></span><input data-k="echo" type="range" min="0" max="0.8" step="0.05" /></label>
+      <label>Distorção <span data-v="drive"></span><input data-k="drive" type="range" min="0" max="4" step="0.1" /></label>
+      <label>Volume <span data-v="volume"></span><input data-k="volume" type="range" min="0.4" max="2" step="0.05" /></label>
+
+      <h3>Testar</h3>
+      <label>Frase de teste <input id="veText" value="Olá. Eu sou o Jarvis. Todos os sistemas estão operacionais." /></label>
+      <div class="row-btns">
+        <button id="vePlay" class="pill">▶ Ouvir</button>
+        <button id="veSave" class="pill">💾 Salvar voz</button>
+        <button id="veCancel" class="pill ghost">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Atalhos -->
+  <div id="shortcuts" class="drawer hidden">
+    <div class="drawer-panel small">
+      <div class="drawer-head"><h2>Atalhos</h2><button class="x" data-close="shortcuts">✕</button></div>
+      <table class="kbd-table">
+        <tr><td><kbd>Ctrl+Shift+Espaço</kbd></td><td>Falar com o Jarvis (de qualquer app)</td></tr>
+        <tr><td><kbd>Ctrl+Shift+J</kbd></td><td>Mostrar / esconder a janela</td></tr>
+        <tr><td><kbd>Ctrl+N</kbd></td><td>Nova conversa</td></tr>
+        <tr><td><kbd>Ctrl+,</kbd></td><td>Configurações</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Enviar mensagem</td></tr>
+        <tr><td><kbd>Shift+Enter</kbd></td><td>Nova linha</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Parar resposta / fala / escuta</td></tr>
+        <tr><td><kbd>Ctrl+L</kbd></td><td>Focar na caixa de texto</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="markdown.js"></script>
+  <script src="voice.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

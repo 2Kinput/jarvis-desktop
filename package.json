@@ -1,0 +1,17 @@
+{
+  "name": "jarvis-desktop",
+  "version": "1.0.0",
+  "description": "Interface desktop com voz para o OpenJarvis",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "instalador": "powershell -ExecutionPolicy Bypass -File build/gerar-instalador.ps1"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "rcedit": "^5.0.2"
+  },
+  "license": "MIT",
+  "repository": "github:2Kinput/jarvis-desktop"
+}
